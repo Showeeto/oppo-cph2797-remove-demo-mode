@@ -1,3 +1,35 @@
+OPPO Find X9 CPH2797: salir del modo tienda y recuperar el restablecimiento
+
+Procedimiento comprobado el 14 de diciembre de 2026 en una unidad **OPPO Find X9 CPH2797 / CPH2797EEA**. Tras aplicar los cambios y restablecer desde Ajustes, el teléfono mostró la configuración inicial normal y dejó de lanzar la demostración al apagarse la pantalla.
+
+La versión exacta del firmware no quedó registrada en esta guía. No se garantiza el mismo resultado en otros modelos o versiones.
+
+## Requisitos
+
+- Dispositivo propio o autorización de su propietario.
+- Acceso root funcional y conexión ADB autorizada.
+- Copia externa de los datos que se quieran conservar: el restablecimiento final los borra.
+
+En este caso se utilizó root temporal con Shark y KernelSU. Esta guía no describe cómo obtenerlo ni garantiza la compatibilidad de esas herramientas. El root temporal se perdió al reiniciar.
+
+## Síntoma y causa localizada
+
+Ajustes impedía restablecer mostrando «No disponible en demo mode».
+
+No había políticas de administrador ni restricciones de usuario activas. Al analizar el APK de Ajustes del dispositivo, se encontró esta cadena de comprobaciones:
+
+```text
+MasterClearPreferenceController.saleModeDisableMasterClear
+  -> FeatureOptions.isSellModeVersion
+  -> SysFeatureUtils.isSellModeVersion
+  -> OplusFeatureConfigManager.hasFeature("oplus.software.pms_sellmode")
+```
+
+La función aparecía en `/data/system/oplus_persist_features.xml`:
+
+```xml
+<feature name="oplus.software.pms_sellmode" />
+```
 
 También existía el ajuste seguro `oplus.software.pms_sellmode` con valor `1`.
 
